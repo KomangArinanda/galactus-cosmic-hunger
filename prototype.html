@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tangkap Bintang · Prototipe</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      color: #f5f3ff;
+      background: #0b0c19;
+      --muted: #b0adca;
+      --border: #575078;
+      --gold: #ffdf84;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px clamp(12px, 3vw, 40px) 8px;
+    }
+    .hint, .overlay p { color: var(--muted); }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(22px, 3vw, 40px); letter-spacing: -.055em; }
+    h1 span { color: var(--gold); margin-right: .12em; }
+    .stats { display: flex; gap: 8px; margin: 0; }
+    .stats > div {
+      background: #17172ad9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 13px;
+      min-width: 82px;
+    }
+    dt { color: var(--muted); font-size: 13px; font-weight: 650; }
+    dd {
+      margin: 5px 0 0;
+      font-size: 24px;
+      font-weight: 750;
+      letter-spacing: -.045em;
+      font-variant-numeric: tabular-nums;
+    }
+    #record, .urgent { color: var(--gold); }
+    .arena {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 320px;
+      background: linear-gradient(165deg, #151631 12%, #211e3d 60%, #3d2752);
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .arena:focus { outline: none; }
+    .field { position: relative; --unit: 1px; }
+    .nebula, .sky {
+      position: absolute;
+      inset: -12%;
+      pointer-events: none;
+      z-index: -2;
+    }
+    .nebula {
+      background:
+        radial-gradient(ellipse at 65% 43%, #634f9a99, transparent 50%),
+        radial-gradient(ellipse at 22% 63%, #23597c8c, transparent 48%);
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+    .nebula::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 74% 32%, #9c3b6473, transparent 48%);
+      opacity: 0;
+      transition: opacity 1.5s ease;
+    }
+    .second-wave .nebula::after { opacity: 1; }
+    .sky { animation: drift 30s linear infinite alternate-reverse; }
+    .sky i { position: absolute; border-radius: 50%; background: #ece3ff; }
+    @keyframes drift {
+      from { transform: translate(-4%, 2%); }
+      to { transform: translate(6%, -4%); }
+    }
+    .hills {
+      position: absolute;
+      inset: 61% 0 0;
+      z-index: -1;
+      background: #221b39;
+      clip-path: polygon(0 100%, 0 61%, 9% 40%, 16% 59%, 30% 28%, 43% 64%, 59% 20%, 70% 50%, 84% 12%, 100% 54%, 100% 100%);
+    }
+    .hills::after {
+      content: "";
+      position: absolute;
+      inset: 25% 0 0;
+      background: #18182d;
+      clip-path: polygon(0 100%, 0 68%, 15% 37%, 25% 22%, 37% 60%, 53% 38%, 64% 48%, 76% 66%, 88% 33%, 100% 65%, 100% 100%);
+    }
+    .entity { position: absolute; transform: translate(-50%, -50%); }
+    .tail-segment {
+      width: calc(var(--unit) * 20);
+      aspect-ratio: 1;
+      border: 1px solid #d4c7ff;
+      border-radius: 50%;
+      background: #aa87ec;
+      box-shadow: 0 0 8px #ae81f699;
+    }
+    #star {
+      width: calc(var(--unit) * 32);
+      aspect-ratio: 1;
+      filter: drop-shadow(0 0 7px #ffc967);
+    }
+    .star-shape {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(165deg, #fff5c8 16%, #ffcd66 78%);
+      clip-path: polygon(50% 0, 62% 34%, 98% 36%, 70% 59%, 80% 96%, 50% 75%, 20% 96%, 30% 59%, 2% 36%, 38% 34%);
+    }
+    #character {
+      width: calc(var(--unit) * 38);
+      aspect-ratio: 1;
+      background: #ac9af5;
+      border: 2px solid #ddd2ff;
+      border-radius: 48% 48% 38% 38%;
+      box-shadow: inset 0 -5px #7b66c1, 0 3px 10px #0c081c;
+    }
+    #character::before {
+      content: "";
+      position: absolute;
+      inset: 15% 12% 36%;
+      background: linear-gradient(135deg, #7161ac, #251c49 60%);
+      border: 1px solid #eee8ff;
+      border-radius: 45%;
+    }
+    #character::after {
+      content: "";
+      position: absolute;
+      top: 25%;
+      left: 27%;
+      width: 19%;
+      height: 8%;
+      border-radius: 50%;
+      background: #e4d8ff;
+    }
+    .enemy, #arrival {
+      width: calc(var(--unit) * 38);
+      aspect-ratio: 1;
+      background: #db607d;
+      border: 2px solid #ff9aad;
+      border-radius: 44% 44% 34% 34%;
+      box-shadow: inset 0 -5px #a7345b, 0 0 12px #ff56786b;
+    }
+    .enemy::before, .enemy::after {
+      content: "";
+      position: absolute;
+      top: 34%;
+      width: 24%;
+      height: 18%;
+      background: #32142b;
+    }
+    .enemy::before { left: 18%; transform: rotate(22deg); }
+    .enemy::after { right: 18%; transform: rotate(-22deg); }
+    #enemy-two { background: #e18459; border-color: #ffb78b; }
+    .enemy.stunned {
+      outline: 2px solid #ffdfb9;
+      outline-offset: 3px;
+      animation: stunned .5s ease-in-out infinite alternate;
+    }
+    @keyframes stunned { to { opacity: .45; } }
+    #arrival {
+      background: #c9683733;
+      border: 2px dashed #ffcb9e;
+      border-radius: 50%;
+      box-shadow: 0 0 18px #ff946885;
+      animation: pulse .75s ease-in-out infinite alternate;
+    }
+    @keyframes pulse { to { scale: 1.35; opacity: .6; } }
+    #character.hit { border-color: #ff829d; }
+    .impact {
+      width: calc(var(--unit) * 30);
+      aspect-ratio: 1;
+      border: 2px solid #ffdfb9;
+      border-radius: 50%;
+      background: #ff829d40;
+      box-shadow: 0 0 12px #ff829d;
+      pointer-events: none;
+    }
+    #hit-feedback, #wave-message {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      color: #ffdbe4;
+      background: #4d203c;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 13px;
+    }
+    #wave-message {
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      color: #ffe0c5;
+      background: #542941;
+      text-align: center;
+      width: max-content;
+      max-width: 95%;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #0d0c237a;
+      text-align: center;
+      padding: 12px;
+    }
+    .overlay > div {
+      padding: clamp(18px, 4vw, 42px);
+      background: #16162ce8;
+      border: 1px solid #625687;
+      border-radius: 20px;
+      box-shadow: 0 18px 65px #0a0925a8;
+    }
+    .overlay h2 { font-size: clamp(25px, 4vw, 48px); letter-spacing: -.04em; }
+    .overlay p { margin: 8px 0 18px; font-size: 14px; }
+    .overlay .star-shape { width: 40px; height: 40px; margin: 0 auto 15px; }
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 9px;
+      background: var(--gold);
+      color: #271d19;
+      min-width: 120px;
+      padding: 11px 20px;
+      font: inherit;
+      font-weight: 750;
+    }
+    button:hover { background: #ffebac; }
+    button:focus-visible { outline: 2px solid white; outline-offset: 5px; }
+    .hint {
+      padding: 8px 12px 15px;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    kbd {
+      display: inline-grid;
+      vertical-align: middle;
+      place-items: center;
+      border: 1px solid #494367;
+      background: #1b1930;
+      border-radius: 5px;
+      width: 25px;
+      height: 24px;
+      color: white;
+      font-size: 14px;
+    }
+
+    @media (max-width: 560px) {
+      header { flex-wrap: wrap; }
+      .stats { margin-left: auto; }
+      .stats > div { min-width: 64px; padding: 5px 8px; }
+      dd { font-size: 19px; }
+    }
+    @media (max-width: 430px) {
+      .overlay .star-shape { display: none; }
+      .overlay p { margin-bottom: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .nebula, .sky, #arrival, .enemy.stunned { animation: none; }
+      .nebula::after { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="arena" id="arena" aria-labelledby="game-title" aria-describedby="controls" tabindex="-1">
+    <div class="nebula" aria-hidden="true"></div>
+    <div class="sky" aria-hidden="true"></div>
+    <div class="hills" aria-hidden="true"></div>
+    <header>
+      <h1 id="game-title"><span aria-hidden="true">✦</span> Tangkap Bintang</h1>
+      <dl class="stats">
+        <div><dt>Waktu</dt><dd id="time">30 dtk</dd></div>
+        <div><dt>Skor</dt><dd id="score">0</dd></div>
+        <div><dt>Rekor pribadi</dt><dd id="record">0</dd></div>
+      </dl>
+    </header>
+    <div class="field" id="field">
+      <div id="tail" aria-hidden="true"></div>
+      <div id="star" class="entity" aria-hidden="true" hidden><span class="star-shape"></span></div>
+      <div id="arrival" class="entity" aria-hidden="true" hidden></div>
+      <div id="enemy" class="entity enemy" aria-hidden="true" hidden></div>
+      <div id="enemy-two" class="entity enemy" aria-hidden="true" hidden></div>
+      <div id="character" class="entity" aria-hidden="true" hidden></div>
+      <div id="impact" class="entity impact" aria-hidden="true" hidden></div>
+      <div id="impact-two" class="entity impact" aria-hidden="true" hidden></div>
+      <p id="wave-message" role="status" hidden></p>
+      <p id="hit-feedback" role="status" hidden></p>
+    </div>
+    <div class="overlay" id="overlay">
+      <div>
+        <span class="star-shape" aria-hidden="true"></span>
+        <h2 id="message">Siap bermain?</h2>
+        <p id="details">Setiap bintang memberi 1 poin dan memanjangkan ekor.</p>
+        <button id="play" type="button">Mulai</button>
+      </div>
+    </div>
+    <p class="hint" id="controls">Gerakkan karakter dengan tombol panah
+      <span aria-hidden="true"><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></span>.
+      Musuh mengejar kepalamu. Benturan di kepala atau ekor mengurangi 1 poin.
+    </p>
+  </main>
+  <script>
+    const baseCourt = { width: 760, height: 440 };
+    const courtMargin = 22;
+    const roundLength = 30_000;
+    const arrivalTime = 15_000;
+    const warningTime = 2_000;
+    const hitPause = 1_000;
+    const speed = 320;
+    const catchDistance = 33;
+    const enemyContactDistance = 38;
+    const tailContactDistance = 29;
+    const tailSpacing = 19;
+    const maxTailLength = 10;
+    function createSpawnPoints(court) {
+      const points = [];
+      for (let y = 40; y <= court.height - 40; y += 40) {
+        for (let x = 40; x <= court.width - 40; x += 40) {
+          points.push({ x, y });
+        }
+      }
+      return points;
+    }
+
+    function createEnemy(position, speedRatio, startsAt) {
+      return { ...position, speed: speed * speedRatio, startsAt, touching: false, hit: null };
+    }
+
+    function advanceEnemy(enemy, character, tail, now, stepMs) {
+      const resumeAt = enemy.hit ? enemy.hit.at + hitPause : enemy.startsAt;
+      const moveMs = Math.min(stepMs, Math.max(0, now - resumeAt));
+      const dx = character.x - enemy.x;
+      const dy = character.y - enemy.y;
+      const distance = Math.hypot(dx, dy);
+      const fraction = Math.min(1, enemy.speed * moveMs / 1000 / (distance || 1));
+      const next = { ...enemy, x: enemy.x + dx * fraction, y: enemy.y + dy * fraction };
+      const headHit = Math.hypot(character.x - next.x, character.y - next.y) <= enemyContactDistance;
+      const contact = headHit ? character : tail.find(segment =>
+        Math.hypot(segment.x - next.x, segment.y - next.y) <= tailContactDistance
+      );
+      return {
+        ...next,
+        touching: Boolean(contact),
+        hit: contact && !enemy.touching ? { at: now, contact } : enemy.hit,
+      };
+    }
+
+    function nextStar(spawnPoints, character, hazards, random) {
+      const eligible = spawnPoints.filter(point =>
+        Math.hypot(point.x - character.x, point.y - character.y) >= 100 &&
+        hazards.every(hazard => Math.hypot(point.x - hazard.x, point.y - hazard.y) >= enemyContactDistance)
+      );
+      return eligible[Math.floor(random * eligible.length)];
+    }
+
+    function followCharacter(tail, character) {
+      let leader = character;
+      return tail.map(segment => {
+        const dx = segment.x - leader.x;
+        const dy = segment.y - leader.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance > tailSpacing) {
+          leader = {
+            x: leader.x + dx * tailSpacing / distance,
+            y: leader.y + dy * tailSpacing / distance,
+          };
+        } else {
+          leader = segment;
+        }
+        return leader;
+      });
+    }
+
+    function startRound(now, random, court = baseCourt) {
+      const spawnPoints = createSpawnPoints(court);
+      const character = { x: court.width / 2, y: court.height / 2 };
+      const arrival = { x: court.width * 0.72, y: 45 };
+      const enemies = [createEnemy({ x: 55, y: court.height * 0.636 }, 0.6, now)];
+      return {
+        court,
+        spawnPoints,
+        arrival,
+        character,
+        tail: [],
+        enemies,
+        star: nextStar(spawnPoints, character, [...enemies, arrival], random),
+        score: 0,
+        startedAt: now,
+        endsAt: now + roundLength,
+        lastCollision: null,
+        status: "playing",
+      };
+    }
+
+    function advanceRound(round, now, stepMs, direction, random) {
+      if (now >= round.endsAt) return { ...round, status: "finished" };
+      const { court } = round;
+      const distance = speed * stepMs / 1000;
+      const length = Math.hypot(direction.x, direction.y) || 1;
+      const character = {
+        x: Math.max(courtMargin, Math.min(court.width - courtMargin,
+          round.character.x + distance * direction.x / length)),
+        y: Math.max(courtMargin, Math.min(court.height - courtMargin,
+          round.character.y + distance * direction.y / length)),
+      };
+      const tail = followCharacter(round.tail, character);
+      const activeEnemies = [...round.enemies];
+      const arrivalAt = round.startedAt + arrivalTime;
+      if (activeEnemies.length === 1 && now >= arrivalAt) {
+        activeEnemies.push(createEnemy(round.arrival, 0.75, arrivalAt));
+      }
+      const enemies = activeEnemies.map(enemy => advanceEnemy(enemy, character, tail, now, stepMs));
+      const caught = Math.hypot(character.x - round.star.x, character.y - round.star.y) <= catchDistance;
+      const newHits = enemies.filter((enemy, index) => enemy.hit !== activeEnemies[index].hit).length;
+      const earnedScore = round.score + Number(caught);
+      const penalty = Math.min(earnedScore, newHits);
+      const score = earnedScore - penalty;
+      const tailLength = Math.min(score, maxTailLength);
+      if (tail.length < tailLength) tail.push(tail.at(-1) ?? round.character);
+      return {
+        ...round,
+        character,
+        tail: tail.slice(0, tailLength),
+        enemies,
+        star: caught ? nextStar(round.spawnPoints, character, [...enemies, round.arrival], random) : round.star,
+        score,
+        lastCollision: newHits ? { at: now, penalty } : round.lastCollision,
+      };
+    }
+  </script>
+  <script>
+    const arena = document.querySelector("#arena");
+    const field = document.querySelector("#field");
+    const overlay = document.querySelector("#overlay");
+    const play = document.querySelector("#play");
+    const character = document.querySelector("#character");
+    const enemyViews = [
+      { element: document.querySelector("#enemy"), impact: document.querySelector("#impact") },
+      { element: document.querySelector("#enemy-two"), impact: document.querySelector("#impact-two") },
+    ];
+    const arrivalMarker = document.querySelector("#arrival");
+    const waveMessage = document.querySelector("#wave-message");
+    const star = document.querySelector("#star");
+    const hitFeedback = document.querySelector("#hit-feedback");
+    const time = document.querySelector("#time");
+    const score = document.querySelector("#score");
+    const record = document.querySelector("#record");
+    const sky = document.querySelector(".sky");
+    const tailContainer = document.querySelector("#tail");
+    const tailElements = Array.from({ length: maxTailLength }, () => {
+      const element = document.createElement("span");
+      element.className = "entity tail-segment";
+      element.hidden = true;
+      tailContainer.prepend(element);
+      return element;
+    });
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const storageKey = "tangkap-bintang.rekor";
+    const arrows = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+    const pressed = new Set();
+    let round;
+    let previousFrame;
+    let projection;
+    let personalBest = readRecord();
+    function showImpact(view, hit, now) {
+      view.impact.hidden = !hit || now - hit.at >= 440;
+      if (view.impact.hidden) return;
+      showEntity(view.impact, hit.contact);
+      if (view.shownHit === hit) return;
+
+      view.shownHit = hit;
+      view.animation?.cancel();
+      if (!reducedMotion.matches) {
+        view.animation = view.impact.animate([
+          { scale: 0.65, opacity: 1 },
+          { scale: 2.8, opacity: 0 },
+        ], { duration: 440, easing: "ease-out" });
+      }
+    }
+
+    function showValue(element, value) {
+      if (element.textContent !== value) element.textContent = value;
+    }
+
+    function readRecord() {
+      try {
+        const value = Number(localStorage.getItem(storageKey));
+        return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    function showEntity(element, position) {
+      element.style.left = (projection.left + position.x * projection.scale) + "px";
+      element.style.top = (projection.top + position.y * projection.scale) + "px";
+    }
+
+    function fitCourt(court) {
+      const scale = Math.min(field.clientWidth / court.width, field.clientHeight / court.height);
+      return {
+        scale,
+        left: (field.clientWidth - court.width * scale) / 2,
+        top: (field.clientHeight - court.height * scale) / 2,
+      };
+    }
+
+    function updateProjection() {
+      projection = fitCourt(round.court);
+      field.style.setProperty("--unit", projection.scale + "px");
+    }
+
+    function showEnemies(now) {
+      const playing = round.status === "playing";
+      enemyViews.forEach((view, index) => {
+        const enemy = round.enemies[index];
+        const hit = playing ? enemy?.hit : null;
+        view.element.hidden = !enemy;
+        if (enemy) showEntity(view.element, enemy);
+        view.element.classList.toggle("stunned", Boolean(hit && now - hit.at < hitPause));
+        showImpact(view, hit, now);
+      });
+
+      const elapsed = now - round.startedAt;
+      const warning = playing && elapsed >= arrivalTime - warningTime && elapsed < arrivalTime;
+      const arrived = playing && elapsed >= arrivalTime && elapsed < arrivalTime + 1_500;
+      arena.classList.toggle("second-wave", round.enemies.length === 2);
+      arrivalMarker.hidden = !warning;
+      if (warning) showEntity(arrivalMarker, round.arrival);
+      waveMessage.hidden = !warning && !arrived;
+      showValue(waveMessage, warning ? "Musuh kedua segera muncul" : arrived ? "Musuh kedua masuk!" : "");
+    }
+
+    function showRound(now) {
+      const remaining = Math.max(0, Math.ceil((round.endsAt - now) / 1000));
+      showValue(time, remaining + " dtk");
+      time.classList.toggle("urgent", remaining <= 5);
+      showValue(score, String(round.score));
+      showEntity(character, round.character);
+      showEnemies(now);
+      showEntity(star, round.star);
+      tailElements.forEach((element, index) => {
+        const segment = round.tail[index];
+        element.hidden = !segment;
+        if (segment) showEntity(element, segment);
+      });
+      const collision = round.lastCollision;
+      const feedback = round.status === "playing" && collision && now - collision.at < 900;
+      character.classList.toggle("hit", Boolean(feedback));
+      hitFeedback.hidden = !feedback;
+      showValue(hitFeedback, feedback ? (collision.penalty ? "Skor −" + collision.penalty : "Benturan!") : "");
+    }
+
+    function endRound() {
+      pressed.clear();
+      personalBest = Math.max(personalBest, readRecord());
+      const newRecord = round.score > personalBest;
+      if (newRecord) {
+        personalBest = round.score;
+        try {
+          localStorage.setItem(storageKey, String(personalBest));
+        } catch {
+          // The record remains available for the current page.
+        }
+      }
+
+      showValue(record, String(personalBest));
+      document.querySelector("#message").textContent = newRecord ? "Rekor baru!" : "Waktu habis";
+      document.querySelector("#details").textContent = "Skor akhir " + round.score + " · Rekor pribadi " + personalBest;
+      play.textContent = "Main Lagi";
+      overlay.hidden = false;
+      play.focus({ preventScroll: true });
+    }
+
+    function frame() {
+      const now = performance.now();
+      const stepMs = Math.min(now - previousFrame, 40);
+      const direction = {
+        x: Number(pressed.has("ArrowRight")) - Number(pressed.has("ArrowLeft")),
+        y: Number(pressed.has("ArrowDown")) - Number(pressed.has("ArrowUp")),
+      };
+      previousFrame = now;
+      round = advanceRound(round, now, stepMs, direction, Math.random());
+      showRound(now);
+      if (round.status === "finished") endRound();
+      else requestAnimationFrame(frame);
+    }
+
+    play.addEventListener("click", () => {
+      previousFrame = performance.now();
+      const { scale } = fitCourt(baseCourt);
+      const court = { width: field.clientWidth / scale, height: field.clientHeight / scale };
+      round = startRound(previousFrame, Math.random(), court);
+      updateProjection();
+      pressed.clear();
+      showRound(previousFrame);
+      overlay.hidden = true;
+      star.hidden = false;
+      character.hidden = false;
+      arena.focus({ preventScroll: true });
+      requestAnimationFrame(frame);
+    });
+
+    window.addEventListener("keydown", event => {
+      if (round?.status !== "playing" || !arrows.includes(event.key)) return;
+      event.preventDefault();
+      pressed.add(event.key);
+    });
+    window.addEventListener("keyup", event => pressed.delete(event.key));
+    window.addEventListener("blur", () => pressed.clear());
+    window.addEventListener("resize", () => {
+      if (!round) return;
+      updateProjection();
+      showRound(performance.now());
+    });
+
+    // Pinpricks are dim and small so the collectible is the only bright target.
+    for (let index = 0; index < 76; index++) {
+      const point = document.createElement("i");
+      point.style.left = (index * 73.791 + 4) % 100 + "%";
+      point.style.top = (index * 31.197 + 5) % 92 + "%";
+      point.style.width = point.style.height = (index % 9 === 0 ? 2 : 1) + "px";
+      point.style.opacity = (index % 7 + 2) / 10;
+      sky.append(point);
+    }
+
+    showValue(record, String(personalBest));
+  </script>
+</body>
+</html>

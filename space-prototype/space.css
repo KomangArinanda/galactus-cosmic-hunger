@@ -1,0 +1,357 @@
+.space {
+  --muted: #bec9e1;
+  --border: #524874;
+  --gold: #d2baff;
+  background: #030611;
+}
+
+.space header { padding-top: 20px; }
+
+.space h1 {
+  color: #f5edff;
+  font-size: clamp(23px, 3.5vw, 43px);
+  line-height: 0.95;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.space h1 span {
+  display: block;
+  margin: 7px 0 0;
+  color: #cfacfa;
+  font-size: 0.31em;
+  line-height: 1;
+  letter-spacing: 0.21em;
+}
+
+.space .stats > div { background: #0c1323db; }
+.space #score { color: #d2baff; }
+.space #pace { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+.space #wave-status { color: var(--muted); }
+.space #wave-status.ready { color: #e2baff; }
+.space #controls kbd { width: auto; min-width: 25px; padding-inline: 4px; }
+
+.space .nebula {
+  background:
+    radial-gradient(ellipse at 67% 38%, #57407b73, transparent 31%),
+    radial-gradient(ellipse at 64% 34%, #39295da3, transparent 47%),
+    radial-gradient(ellipse at 28% 69%, #15466c96, transparent 46%),
+    radial-gradient(ellipse at 13% 30%, #101d3b, transparent 51%);
+  animation: nebula-drift 44s ease-in-out infinite alternate;
+}
+
+.space .nebula::after {
+  background: radial-gradient(ellipse at 75% 36%, #7d35546e, transparent 52%);
+}
+
+.space .sky { animation: space-drift 105s linear infinite alternate; }
+.space .sky-near { animation-duration: 39s; }
+.space .sky-near i { box-shadow: 0 0 5px #a3d9ff99; }
+
+@keyframes nebula-drift {
+  from { transform: translate(-4%, 2%) rotate(-5deg) scale(1.03); }
+  to { transform: translate(5%, -2%) rotate(4deg) scale(1.12); }
+}
+
+@keyframes space-drift {
+  from { transform: translate(-7%, 5%); }
+  to { transform: translate(7%, -5%); }
+}
+
+.planet {
+  width: calc(var(--unit) * var(--diameter));
+  aspect-ratio: 1;
+}
+
+.planet-surface {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--planet-glow, #6cbcff80);
+  background: var(--planet-texture, #387ac9) repeat-x;
+  background-size: 200% 100%;
+  animation: planet-spin var(--spin-duration, 12s) linear infinite;
+}
+
+.planet-surface::before, .planet-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.planet-surface::before {
+  background: radial-gradient(circle at 68% 35%, #fff8, transparent 32%),
+    radial-gradient(circle at 60% 40%, transparent 30%, #060915a6 85%);
+}
+
+.planet-surface::after {
+  background: #030719e8;
+  mask-image: linear-gradient(to right, #000 50%, transparent 50%),
+    radial-gradient(ellipse var(--phase-width, 50%) 50% at center, #000 99%, transparent 100%);
+  mask-composite: subtract;
+}
+
+[data-phase="night"] .planet-surface::after { mask-composite: add; }
+
+@keyframes planet-spin {
+  from { background-position: 0 0; }
+  to { background-position: 200% 0; }
+}
+
+[data-planet="large"] {
+  --planet-glow: #c28aff90;
+  --spin-duration: 14s;
+  --planet-texture:
+    radial-gradient(ellipse at 38% 43%, #824eaa 3%, #824eaa 6%, transparent 7%),
+    repeating-linear-gradient(178deg, #d3a7f0 0 12%, #8d65c0 16% 24%, #522f8c 30%, #9d75d1 35% 42%);
+}
+
+[data-planet="medium"] {
+  --planet-texture:
+    radial-gradient(ellipse at 33% 57%, #82dda9 3%, #82dda9 15%, transparent 17%),
+    radial-gradient(ellipse at 70% 27%, #90e7ae 12%, transparent 15%),
+    radial-gradient(ellipse at 76% 65%, #7fc39d 9%, transparent 11%),
+    linear-gradient(135deg, #7ed3f9, #326acf 60%, #183463);
+}
+
+[data-planet="small"] {
+  --planet-glow: #ff9a5d9c;
+  --spin-duration: 9s;
+  --planet-texture:
+    radial-gradient(circle at 40% 31%, #b96147 9%, transparent 12%),
+    radial-gradient(circle at 71% 53%, #ae624e 13%, transparent 16%),
+    linear-gradient(145deg, #ffe19c, #ca7756 56%, #743c58);
+}
+
+.space .overlay { background: #02051157; }
+.space .overlay > div {
+  width: min(100%, 460px);
+  background: radial-gradient(ellipse at top, #35214bdb 0%, #101328f5 54%, #080f1ded);
+  border-color: #665185;
+  box-shadow: 0 18px 80px #0009;
+}
+
+.space .overlay h2 { font-size: clamp(25px, 3.6vw, 39px); }
+.space .overlay p { max-width: 33ch; margin-inline: auto; line-height: 1.5; }
+.space button:hover { background: #e4d5ff; }
+.space .pause-overlay { background: #02061188; }
+.space .pause-overlay > div { width: min(100%, 320px); }
+
+.galactus-emblem {
+  position: relative;
+  width: clamp(78px, 16vh, 144px);
+  aspect-ratio: 1.15;
+  margin: 0 auto 16px;
+  background: radial-gradient(ellipse at 50% 55%, #ad71fb55, transparent 68%);
+}
+
+.galactus-emblem::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 67% 0 0;
+  background: linear-gradient(110deg, #272d6b 5%, #7688e8 26%, #4b286c 47% 53%, #7688e8 74%, #272d6b 95%);
+  clip-path: polygon(0 88%, 11% 18%, 31% 32%, 39% 0, 61% 0, 69% 32%, 89% 18%, 100% 88%, 79% 100%, 21% 100%);
+}
+
+.galactus-helmet {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  filter: drop-shadow(0 1px 1px #080719) drop-shadow(0 0 4px #bf7aff9c);
+}
+
+.galactus-emblem .galactus-helmet { inset: 0 14% 15%; }
+
+.galactus-helmet::before, .galactus-helmet::after, .galactus-face::before, .galactus-face::after {
+  content: "";
+  position: absolute;
+}
+
+.galactus-helmet::before {
+  inset: 0;
+  background:
+    linear-gradient(90deg, #23316ba6, transparent 19% 81%, #23316ba6),
+    linear-gradient(165deg, #fff0ff 1%, #bb7bef 19%, #853ab1 39%, #42236d 67%, #6d45aa 81%, #aa6bd4);
+  clip-path: polygon(0 0, 15% 7%, 24% 26%, 35% 21%, 50% 17%, 65% 21%, 76% 26%, 85% 7%, 100% 0, 96% 43%, 89% 57%, 87% 79%, 70% 94%, 50% 100%, 30% 94%, 13% 79%, 11% 57%, 4% 43%);
+}
+
+.galactus-helmet::after {
+  inset: 0;
+  background: linear-gradient(#f0b9ff 24%, #8c58cf 42%, #242052 58%, #7544a3 72%);
+  clip-path: polygon(14% 38%, 31% 32%, 44% 36%, 50% 26%, 56% 36%, 69% 32%, 86% 38%, 78% 55%, 62% 48%, 50% 57%, 38% 48%, 22% 55%);
+}
+
+.galactus-face {
+  position: absolute;
+  inset: 44% 24% 10%;
+  background:
+    linear-gradient(90deg, #24327380, transparent 21% 76%, #202754a9),
+    linear-gradient(#697bd4 5%, #b4c4fa 55%, #5668ad 85%);
+  clip-path: polygon(0 0, 50% 18%, 100% 0, 94% 76%, 68% 100%, 32% 100%, 6% 76%);
+}
+
+.galactus-face::before {
+  inset: 23% 11% 49%;
+  background: linear-gradient(90deg, #fff4fd 43%, transparent 43% 57%, #fff4fd 57%);
+  clip-path: polygon(0 0, 50% 40%, 100% 0, 94% 75%, 50% 100%, 6% 75%);
+}
+
+.galactus-face::after { inset: 74% 31% 17%; background: #323668; }
+
+.space #character { background: none; border: 0; box-shadow: none; }
+.space #character::before, .space #character::after { content: none; }
+.space #character.boosted .galactus-helmet { filter: drop-shadow(0 0 6px #9eebff); }
+.space #character.hit .galactus-helmet { filter: drop-shadow(0 0 5px #ff829d); }
+
+.wave-ring {
+  position: absolute;
+  inset: max(-14px, -27%);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #bf99e86b;
+}
+
+.wave-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(#edd7ff var(--charge, 100%), transparent 0);
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+}
+
+.wave-ring.ready {
+  box-shadow: 0 0 8px #d99affb8;
+  animation: wave-ready 360ms ease-out;
+}
+
+@keyframes wave-ready {
+  40% { box-shadow: 0 0 14px 3px #d99aff; }
+}
+
+.space .tail-segment {
+  border-color: #dfb9ff9c;
+  background: radial-gradient(circle at 46% 40%, #f5dcff, #a45fec 47%, #572ba98c 74%);
+  box-shadow: 0 0 8px #b676fecf;
+}
+
+.space .enemy {
+  --drone-light: #ff9a92;
+  border: 0;
+  background: linear-gradient(170deg, #f4bec7 4%, #81586e 27%, #442b46 54%, #17213a 86%);
+  clip-path: polygon(0 34%, 22% 29%, 39% 11%, 61% 11%, 78% 29%, 100% 34%, 91% 72%, 73% 66%, 59% 85%, 41% 85%, 27% 66%, 9% 72%);
+  box-shadow: none;
+}
+
+.space #enemy-two {
+  --drone-light: #ffd38d;
+  background: linear-gradient(170deg, #f4c687 4%, #81614f 27%, #4c3046 54%, #20223b 86%);
+}
+
+.space .enemy::before {
+  inset: 27% 34% 28%;
+  width: auto;
+  height: auto;
+  transform: none;
+  background: #17182e;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.space .enemy::after {
+  inset: 42% 33% auto;
+  width: auto;
+  height: 13%;
+  transform: none;
+  background: var(--drone-light);
+  box-shadow: 0 0 5px var(--drone-light);
+}
+
+.space .enemy.stunned::after { background: #fff7e4; }
+
+.space .drone-arrival {
+  width: calc(var(--unit) * 32);
+  aspect-ratio: 1;
+  border: 2px dashed #ffd092;
+  border-radius: 50%;
+  background: #ec94413b;
+  box-shadow: 0 0 12px #ff9d5778;
+  animation: pulse 0.55s ease-in-out infinite alternate;
+}
+
+.drone-arrival::after {
+  content: "";
+  position: absolute;
+  inset: 32%;
+  border: solid #fff0d0;
+  border-width: 2px 2px 0 0;
+  transform: rotate(var(--entry-arrow, 45deg));
+}
+
+.drone-arrival[data-edge="right"] { --entry-arrow: -135deg; }
+.drone-arrival[data-edge="top"] { --entry-arrow: 135deg; }
+.drone-arrival[data-edge="bottom"] { --entry-arrow: -45deg; }
+
+#arena-effects { position: absolute; inset: 0; pointer-events: none; }
+.absorbed-planet { animation: absorb-planet 230ms ease-out both; }
+.absorbed-planet .planet-surface { animation: none; filter: saturate(0.55) brightness(0.55); }
+
+.absorption-beam {
+  position: absolute;
+  height: clamp(3px, calc(var(--unit) * 6), 10px);
+  margin-top: -3px;
+  transform-origin: left center;
+  animation: absorb-beam 180ms ease-out both;
+}
+
+.absorption-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0 32% 0 0;
+  border-radius: 80% 50% 50% 80%;
+  background: linear-gradient(90deg, transparent, #a45fec, #fbebff);
+  box-shadow: 0 0 9px #b676fe;
+  animation: stream-energy 180ms ease-out both;
+}
+
+@keyframes absorb-planet { to { scale: 0.55; opacity: 0; } }
+@keyframes absorb-beam { to { opacity: 0; } }
+@keyframes stream-energy { to { translate: 47% 0; } }
+@keyframes absorb-still { from, to { opacity: 0.65; } }
+
+.cosmic-wave {
+  aspect-ratio: 1;
+  border: clamp(2px, calc(var(--unit) * 4), 7px) solid #f5dbff;
+  border-radius: 50%;
+  box-shadow: 0 0 14px #b267ff, inset 0 0 16px #d48af49c;
+  background: radial-gradient(circle, transparent 57%, #bf65fd3b 72%);
+  animation: release-wave 340ms ease-out both;
+}
+
+.drone-burst {
+  width: calc(var(--unit) * 38);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #fff1d0 13%, #ffb46b 30%, #c75af1 47%, transparent 68%);
+  animation: break-drone 260ms ease-out both;
+}
+
+@keyframes release-wave {
+  from { scale: 0.15; opacity: 1; }
+  70% { scale: 1; opacity: 0.7; }
+  to { scale: 1; opacity: 0; }
+}
+
+@keyframes break-drone { to { scale: 1.8; opacity: 0; } }
+
+@media (max-width: 560px) {
+  .space .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space .nebula, .space .sky, .planet-surface, .space .drone-arrival, .wave-ring.ready { animation: none; }
+  .absorbed-planet { animation: absorb-still 180ms linear both; }
+  .absorption-beam { visibility: hidden; }
+  .cosmic-wave, .drone-burst { animation: absorb-still 180ms linear both; }
+}
