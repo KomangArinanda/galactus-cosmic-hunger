@@ -83,11 +83,11 @@ Tangkap Bintang adalah game web bertema langit malam yang memenuhi jendela brows
 
 ## Further Notes
 
-Halaman utama `index.html` memuat versi dengan Booster, Imun, dan Lintas Tepi. `prototype.html` adalah acuan awal. Perilaku halaman utama diuji melalui simulasi. Pemeriksaan visual di browser laptop masih tertunda.
+Halaman `classic.html` memuat Tangkap Bintang dengan Booster, Imun, dan Lintas Tepi. `prototype.html` adalah acuan awal. Perilaku Tangkap Bintang diuji melalui simulasi.
 
-## Prototipe Galactus: Cosmic Hunger
+## Galactus: Cosmic Hunger
 
-Buka `space-prototype/index.html` untuk memainkan Galactus dalam ronde 60 detik. Siluet helm dan zirah ungu-biru mengacu pada komik klasik. Galactus langsung bergerak ke kanan dan terus melaju ke arah terakhir yang dipilih lewat tombol panah. Planet besar memberi satu Energi Kosmik, Planet sedang dua, dan Planet kecil tiga. Rasa lapar menjadi motivasi Galactus mencari Planet sepanjang ronde.
+Buka `index.html` untuk memainkan Galactus dalam ronde 60 detik dengan antarmuka berbahasa Inggris. Tautan prototipe lama `space-prototype/index.html` mengarah ke halaman tersebut. Siluet helm dan zirah ungu-biru mengacu pada komik klasik. Galactus langsung bergerak ke kanan dan terus melaju ke arah terakhir yang dipilih lewat tombol panah. Planet besar memberi satu Energi Kosmik, Planet sedang dua, dan Planet kecil tiga. Rasa lapar menjadi motivasi Galactus mencari Planet sepanjang ronde.
 
 Tiap ukuran punya satu slot. Permukaan Planet berputar dan sisi yang terkena cahaya menyusut selama masa tampil delapan detik. Planet yang diserap meredup dan mengirim aliran energi singkat ke Galactus. Planet yang mencapai malam penuh lenyap saat kedaluwarsa. Slot diisi kembali setelah satu detik pada kedua peristiwa. Latar memakai dua lapisan bintang dan nebula. Preferensi Kurangi Gerakan menghentikan gerak latar, putaran dekoratif Planet, dan animasi aliran energi.
 

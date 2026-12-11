@@ -11,7 +11,7 @@
   /** @param {string} id */
   function getElement(id) {
     const element = document.getElementById(id);
-    if (!element) throw new Error("Elemen permainan tidak ditemukan: " + id);
+    if (!element) throw new Error("Game element not found: " + id);
     return element;
   }
 
@@ -51,7 +51,6 @@
   });
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const storageKey = "tangkap-planet.prototipe.rekor";
-  const edgeLabels = { left: "kiri", right: "kanan", top: "atas", bottom: "bawah" };
   const arrows = new Map([
     ["ArrowUp", { x: 0, y: -1 }],
     ["ArrowDown", { x: 0, y: 1 }],
@@ -222,7 +221,7 @@
       const warning = playing && arrival && now >= arrival.at - warningTime && now < arrival.at;
       view.arrival.hidden = !warning;
       if (warning) {
-        incoming.push(edgeLabels[arrival.edge]);
+        incoming.push(arrival.edge);
         view.arrival.dataset.edge = arrival.edge;
         showEntity(view.arrival, arrivalPosition(arrival, round.court, 23));
       }
@@ -231,20 +230,20 @@
     const elapsed = now - round.startedAt;
     arena.classList.toggle("second-wave", elapsed >= arrivalTime);
     waveMessage.hidden = incoming.length === 0;
-    const sideNames = [...new Set(incoming)].join(" dan ");
-    showValue(waveMessage, sideNames ? (incoming.length > 1 ? "Dua drone dari " : "Drone dari ") + sideNames : "");
+    const sideNames = [...new Set(incoming)].join(" and ");
+    showValue(waveMessage, sideNames ? (incoming.length > 1 ? "Two drones" : "Drone") + " incoming from the " + sideNames : "");
   }
 
   /** @param {number} now */
   function showRound(now) {
     const playing = round.status === "playing";
     const remaining = Math.max(0, Math.ceil((round.endsAt - now) / 1000));
-    showValue(time, remaining + " dtk");
+    showValue(time, remaining + " s");
     time.classList.toggle("urgent", remaining <= 5);
-    showValue(pace, "Laju " + paceLevel(now - round.startedAt) + "/3");
+    showValue(pace, "Speed " + paceLevel(now - round.startedAt) + "/3");
     const remainingCharge = Math.max(0, round.waveReadyAt - now);
     const cooldown = Math.ceil(remainingCharge / 1000);
-    showValue(waveStatus, playing ? (cooldown ? cooldown + " dtk" : "Siap") : "—");
+    showValue(waveStatus, playing ? (cooldown ? cooldown + " s" : "Ready") : "—");
     waveStatus.classList.toggle("ready", playing && cooldown === 0);
     waveRing.hidden = !playing;
     waveRing.style.setProperty("--charge", (1 - remainingCharge / waveCooldown) * 100 + "%");
@@ -263,8 +262,8 @@
     character.classList.toggle("immune", immune);
     boostStatus.hidden = !boosted;
     immuneStatus.hidden = !immune;
-    if (boosted) showValue(boostStatus, "Booster " + Math.ceil((round.booster.activeUntil - now) / 1000) + " dtk");
-    if (immune) showValue(immuneStatus, "Imun " + Math.ceil((round.immunity.activeUntil - now) / 1000) + " dtk");
+    if (boosted) showValue(boostStatus, "Boost " + Math.ceil((round.booster.activeUntil - now) / 1000) + " s");
+    if (immune) showValue(immuneStatus, "Immunity " + Math.ceil((round.immunity.activeUntil - now) / 1000) + " s");
     tailElements.forEach((element, index) => {
       const segment = round.tail[index];
       element.hidden = !segment;
@@ -274,7 +273,7 @@
     const feedback = playing && collision !== null && now - collision.at < 900;
     character.classList.toggle("hit", Boolean(feedback));
     hitFeedback.hidden = !feedback;
-    showValue(hitFeedback, feedback ? (collision.penalty ? "Energi −" + collision.penalty : "Benturan!") : "");
+    showValue(hitFeedback, feedback ? (collision.penalty ? "Energy −" + collision.penalty : "Collision!") : "");
   }
 
   function endRound() {
@@ -292,9 +291,9 @@
     }
 
     showValue(record, String(personalBest));
-    getElement("message").textContent = newRecord ? "Rekor baru!" : "Waktu habis";
-    getElement("details").textContent = "Energi akhir " + round.score + " · Rekor pribadi " + personalBest;
-    play.textContent = "Main Lagi";
+    getElement("message").textContent = newRecord ? "New personal best!" : "Time’s up";
+    getElement("details").textContent = "Final energy " + round.score + " · Personal best " + personalBest;
+    play.textContent = "Play again";
     overlay.hidden = false;
     play.focus({ preventScroll: true });
   }

@@ -48,7 +48,7 @@ Satu sesi bermain yang berlangsung 60 detik. **Skor** dimulai dari nol dan menja
 
 **Skor** tertinggi yang pernah dicapai pemain. Pemain memecahkan **Rekor Pribadi** saat skornya melampaui rekor sebelumnya.
 
-## Prototipe luar angkasa
+## Galactus: Cosmic Hunger
 
 **Galactus**
 

@@ -1,115 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import { createContext, Script } from "node:vm";
+import { openGame as openPage } from "./support/browser.mjs";
 
-const site = new URL("../index.html", import.meta.url);
+const site = new URL("../classic.html", import.meta.url);
+const openGame = options => openPage(site, options);
 
-function openGame({ width = 760, height = 440, storage = new Map(), reducedMotion = false, arrangeRound } = {}) {
-  const html = readFileSync(site, "utf8");
-  const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map((match) => match[1]));
-  const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*><\/script>/g)];
-  const nodes = new Map();
-  const listeners = new Map();
-  const frames = [];
-  let time = 0;
-
-  function element() {
-    const classes = new Set();
-    const events = new Map();
-    return {
-      style: { setProperty(name, value) { this[name] = value; } },
-      classList: {
-        toggle(name, enabled) {
-          if (enabled) classes.add(name);
-          else classes.delete(name);
-        },
-        contains(name) { return classes.has(name); },
-      },
-      animations: [],
-      children: [],
-      hidden: false,
-      textContent: "",
-      addEventListener(name, callback) { events.set(name, callback); },
-      animate(keyframes) {
-        this.animations.push(keyframes);
-        return { cancel() {} };
-      },
-      append(child) { this.children.push(child); },
-      prepend(child) { this.children.unshift(child); },
-      focus() {},
-      click() { events.get("click")(); },
-    };
-  }
-
-  function node(id) {
-    assert.ok(ids.has(id), `Elemen halaman #${id} tersedia`);
-    if (!nodes.has(id)) nodes.set(id, element());
-    return nodes.get(id);
-  }
-
-  const field = node("field");
-  field.clientWidth = width;
-  field.clientHeight = height;
-
-  const randomValues = [0.4, 0.75, 0.1];
-  const math = Object.create(Math);
-  math.random = () => randomValues.shift() ?? 0.3;
-
-  const context = createContext({
-    document: {
-      getElementById: node,
-      createElement: element,
-    },
-    window: {
-      matchMedia: () => ({ matches: reducedMotion }),
-      addEventListener(name, callback) { listeners.set(name, callback); },
-    },
-    performance: { now: () => time },
-    requestAnimationFrame: (callback) => frames.push(callback),
-    localStorage: {
-      getItem: (key) => storage.get(key) ?? null,
-      setItem: (key, value) => storage.set(key, value),
-    },
-    Math: math,
-    arrangeRound,
-  });
-
-  assert.ok(scripts.length, "Halaman utama memuat skrip permainan.");
-  for (const [, source] of scripts) {
-    const script = new Script(readFileSync(new URL(source, site), "utf8"), { filename: source });
-    script.runInContext(context);
-    if (source === "round.js" && arrangeRound) {
-      new Script(`{
-        const startRound = TangkapBintang.startRound;
-        TangkapBintang.startRound = (...args) => arrangeRound(startRound(...args));
-      }`).runInContext(context);
-    }
-  }
-
-  return {
-    node,
-    step(ms = 16) {
-      time += ms;
-      assert.equal(frames.length, 1, "Satu frame permainan dijadwalkan.");
-      frames.shift()(time);
-    },
-    elapsed: () => time,
-    key(name, key) { listeners.get(name)({ key, preventDefault() {} }); },
-    blur() { listeners.get("blur")(); },
-    resize(width, height) {
-      field.clientWidth = width;
-      field.clientHeight = height;
-      listeners.get("resize")();
-    },
-    position(id) {
-      const { left, top } = node(id).style;
-      return [parseFloat(left), parseFloat(top)];
-    },
-  };
-}
-
-test("pemain memulai Ronde 60 detik melalui halaman utama", () => {
+test("pemain memulai Ronde Tangkap Bintang selama 60 detik", () => {
   const game = openGame();
 
   game.node("play").click();

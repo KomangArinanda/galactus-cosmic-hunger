@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tangkap Bintang</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="round.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="arena" id="arena" aria-labelledby="game-title" aria-describedby="controls" tabindex="-1">
+    <div class="nebula" aria-hidden="true"></div>
+    <div id="sky" class="sky" aria-hidden="true"></div>
+    <div class="hills" aria-hidden="true"></div>
+    <header>
+      <h1 id="game-title"><span aria-hidden="true">✦</span> Tangkap Bintang</h1>
+      <dl class="stats">
+        <div><dt>Waktu</dt><dd id="time">60 dtk</dd></div>
+        <div><dt>Skor</dt><dd id="score">0</dd></div>
+        <div><dt>Rekor pribadi</dt><dd id="record">0</dd></div>
+      </dl>
+    </header>
+    <div class="field" id="field">
+      <div id="tail" aria-hidden="true"></div>
+      <div id="star" class="entity collectible star" aria-hidden="true" hidden><span class="star-shape"></span></div>
+      <div id="star-two" class="entity collectible star" aria-hidden="true" hidden><span class="star-shape"></span></div>
+      <div id="star-three" class="entity collectible star" aria-hidden="true" hidden><span class="star-shape"></span></div>
+      <div id="booster" class="entity collectible power-up booster" aria-hidden="true" hidden>⚡</div>
+      <div id="immunity" class="entity collectible power-up immunity" aria-hidden="true" hidden><span class="shield-shape"></span></div>
+      <div id="arrival" class="entity" aria-hidden="true" hidden></div>
+      <div id="enemy" class="entity enemy" aria-hidden="true" hidden></div>
+      <div id="enemy-two" class="entity enemy" aria-hidden="true" hidden></div>
+      <div id="character" class="entity" aria-hidden="true" hidden></div>
+      <div id="impact" class="entity impact" aria-hidden="true" hidden></div>
+      <div id="impact-two" class="entity impact" aria-hidden="true" hidden></div>
+      <p id="wave-message" role="status" hidden></p>
+      <p id="hit-feedback" role="status" hidden></p>
+      <div class="active-powers">
+        <p id="boost-status" class="effect booster" hidden></p>
+        <p id="immune-status" class="effect immunity" hidden></p>
+      </div>
+    </div>
+    <div class="overlay" id="overlay">
+      <div>
+        <span class="star-shape" aria-hidden="true"></span>
+        <h2 id="message">Siap bermain?</h2>
+        <p id="details">Kumpulkan bintang sebanyak mungkin dalam 60 detik.</p>
+        <button id="play" type="button">Mulai</button>
+      </div>
+    </div>
+    <p class="hint" id="controls">Gerakkan karakter dengan tombol panah
+      <span aria-hidden="true"><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></span>.
+      Lintasi tepi untuk muncul di seberang. ⚡ Booster mempercepat, Imun melindungi dari benturan.
+    </p>
+  </main>
+</body>
+</html>
