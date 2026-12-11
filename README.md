@@ -2,6 +2,8 @@
 
 Steer Galactus through space, drain planets before they go dark, and fend off defense drones with the Cosmic Wave. Each round lasts 60 seconds and gets faster as it goes. The game runs in a browser using HTML, CSS, and JavaScript.
 
+![Screenshot of Galactus: Cosmic Hunger](./image.png)
+
 Bug reports, playtest feedback, and pull requests are welcome. If you’re looking for a first contribution, try reproducing a gameplay issue, improving keyboard accessibility or visual cues, or adding a test for a round you found tricky.
 
 ## Play locally
